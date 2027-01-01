@@ -4,3 +4,15 @@
 */bin/
 */Debug/
 */.idea/
+# root-level forms and tool/service dirs (audit P2)
+.vs/
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+publish/
+*.user
+.env
+.dsh*
+.kilo/
+.kilocode/
