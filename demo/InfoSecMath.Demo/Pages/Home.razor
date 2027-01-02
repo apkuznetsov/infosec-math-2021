@@ -1,0 +1,23 @@
+@page "/"
+@inject IJSRuntime JS
+
+<PageTitle>Cryptographic demos</PageTitle>
+<h1>Classical cryptography demos</h1>
+<p>
+    Two interactive textbook ciphers, ported from the original desktop lab suite
+    (C#, Windows Forms, 2021) to the browser. The crypto core is shared with the
+    unit-tested class library.
+</p>
+
+<div class="demo-cards">
+    <a class="card" href="vernam">
+        <h2>Vernam cipher</h2>
+        <p>One-time-pad addition over a mixed Latin/Cyrillic alphabet, with a
+        random key sequence of the text length.</p>
+    </a>
+    <a class="card" href="rsa">
+        <h2>RSA</h2>
+        <p>Rivest&#8211;Shamir&#8211;Adleman: prime factors in, canonical keys out
+        (e&nbsp;=&nbsp;65537, d via extended Euclid), per-character modular exponentiation.</p>
+    </a>
+</div>

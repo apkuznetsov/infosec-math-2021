@@ -1,0 +1,91 @@
+@page "/vernam"
+@inject IJSRuntime JS
+@using InfoSecMath.Core
+
+<PageTitle>Vernam cipher</PageTitle>
+<h1>Vernam cipher</h1>
+<p class="hint">
+    The alphabet covers upper/lowercase Latin and Russian letters (including &#1025;/&#1105;)
+    and the space character; each symbol is shifted by its key symbol modulo the alphabet size.
+</p>
+
+<h2>Encrypt</h2>
+<label for="v-open">Open text</label>
+<textarea id="v-open" class="form-control" rows="3" @bind="openText"></textarea>
+<button class="btn btn-primary mt-2" @onclick="DoEncrypt">Encrypt</button>
+<button class="btn btn-secondary mt-2" @onclick="DownloadCipher" disabled="@(cipher.Length == 0)">Download cipher (.txt)</button>
+@if (!string.IsNullOrEmpty(keyseq))
+{
+    <label class="mt-3" for="v-key">Key sequence (keep it secret; use it once)</label>
+    <textarea id="v-key" class="form-control" rows="2" readonly @bind="keyseq"></textarea>
+    <label class="mt-2" for="v-cipher">Cipher text</label>
+    <textarea id="v-cipher" class="form-control" rows="2" readonly @bind="cipher"></textarea>
+}
+
+<h2 class="mt-4">Decrypt</h2>
+<label for="v-in">Cipher text</label>
+<textarea id="v-in" class="form-control" rows="2" @bind="cipherIn"></textarea>
+<label class="mt-2" for="v-keyin">Key sequence</label>
+<textarea id="v-keyin" class="form-control" rows="2" @bind="keyIn"></textarea>
+<button class="btn btn-primary mt-2" @onclick="DoDecrypt">Decrypt</button>
+@if (!string.IsNullOrEmpty(plainOut))
+{
+    <label class="mt-3" for="v-out">Recovered text</label>
+    <textarea id="v-out" class="form-control" rows="2" readonly @bind="plainOut"></textarea>
+}
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alert alert-danger mt-3" role="alert">@error</div>
+}
+
+@code {
+    private string openText = "";
+    private string keyseq = "";
+    private string cipher = "";
+    private string cipherIn = "";
+    private string keyIn = "";
+    private string plainOut = "";
+    private string error = "";
+
+    private void DoEncrypt()
+    {
+        error = "";
+        plainOut = "";
+        if (openText.Length == 0)
+        {
+            error = "Enter some text first";
+            return;
+        }
+        try
+        {
+            keyseq = VernamCipher.GenerateKeyseq(openText.Length);
+            cipher = VernamCipher.Encrypt(openText, keyseq);
+        }
+        catch (Exception exc)
+        {
+            keyseq = "";
+            cipher = "";
+            error = exc.Message;
+        }
+    }
+
+    private void DoDecrypt()
+    {
+        error = "";
+        try
+        {
+            plainOut = VernamCipher.Decrypt(cipherIn, keyIn);
+        }
+        catch (Exception exc)
+        {
+            plainOut = "";
+            error = exc.Message;
+        }
+    }
+
+    private async Task DownloadCipher()
+    {
+        await JS.InvokeVoidAsync("downloadText", "vernam-cipher.txt", cipher);
+    }
+}
